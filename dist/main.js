@@ -19,9 +19,8 @@ const declarationList = $('#declaration-list');
 let schema;
 let result;
 let nextId = 0;
-let activeId = 0;
-let conversionTimer;
-let converterAvailable = false;
+let workerPhase = 'starting';
+let conversion = { phase: 'idle' };
 let nextDeclarationId = 0;
 let languageBeforeCall;
 let callLanguageNotice = '';
@@ -884,7 +883,7 @@ function clearResult(message = 'Waiting for input…') {
 }
 
 worker.onmessage = ({ data }) => {
-  if (data.type === 'ready') {
+  if (data.type === 'ready' && workerPhase === 'starting') {
     schema = data.schema;
     const selectedFormat = format.value;
     const selectedZipFormat = $('#zip-input-format').value;
@@ -899,16 +898,18 @@ worker.onmessage = ({ data }) => {
     updateLanguageChoices();
     renderLanguage();
     language.disabled = false;
-    converterAvailable = true;
+    workerPhase = 'ready';
     status.textContent = idleStatus;
     scheduleConversion();
-  } else if (data.type === 'result' && data.id === activeId) {
+  } else if (data.type === 'result' && isRunningConversion(data.id)) {
+    conversion = { phase: 'idle' };
     clearError();
     result = data.result;
     renderOutputViews();
     showResult();
     status.textContent = idleStatus;
-  } else if (data.type === 'error' && (!data.id || data.id === activeId)) {
+  } else if (data.type === 'error' && (data.id === undefined || isRunningConversion(data.id))) {
+    cancelConversion();
     clearResult('Check the input and try again.');
     showError(
       data.id === undefined
@@ -921,19 +922,31 @@ worker.onmessage = ({ data }) => {
             detail: data.message,
           }),
     );
-    if (data.id === undefined) converterAvailable = false;
+    if (data.id === undefined) workerPhase = 'failed';
   }
 };
 worker.onerror = (event) => {
+  workerPhase = 'failed';
+  cancelConversion();
   clearResult('Refresh the page to try again.');
   showError({
     message: 'The converter stopped unexpectedly. Refresh the page and try again.',
     detail: event.message,
   });
-  converterAvailable = false;
 };
 
+function isRunningConversion(id) {
+  return workerPhase === 'ready' && conversion.phase === 'running' && conversion.id === id;
+}
+
+function cancelConversion() {
+  if (conversion.phase === 'scheduled') clearTimeout(conversion.timer);
+  conversion = { phase: 'idle' };
+}
+
 function convert(id) {
+  if (workerPhase !== 'ready' || conversion.phase !== 'scheduled' || conversion.id !== id) return;
+  conversion = { phase: 'idle' };
   if (operation.value === 'compose') {
     const declarations = [...declarationList.querySelectorAll('.declaration-source')];
     if (declarations.length === 0 || declarations.some((control) => !control.value.trim())) {
@@ -950,25 +963,27 @@ function convert(id) {
     clearError();
     const request = collectRequest();
     clearResult('Converting…');
+    conversion = { phase: 'running', id };
     worker.postMessage({ type: 'convert', id, request });
   } catch (error) {
+    cancelConversion();
     clearResult('Check the input and try again.');
     showError(error);
   }
 }
 
 function scheduleConversion(delay = 0) {
-  if (!schema || !converterAvailable) return;
-  clearTimeout(conversionTimer);
-  activeId = ++nextId;
-  const id = activeId;
-  conversionTimer = setTimeout(() => convert(id), delay);
+  if (workerPhase !== 'ready') return;
+  cancelConversion();
+  const id = ++nextId;
+  const timer = setTimeout(() => convert(id), delay);
+  conversion = { phase: 'scheduled', id, timer };
 }
 
 function markInputChanged(event) {
   if (event.target === outputView || event.target.id === 'language-option-picker') return;
   if (event.target === source) paintInput();
-  if (!schema || !converterAvailable) return;
+  if (workerPhase !== 'ready') return;
   clearError();
   status.textContent = idleStatus;
   const mappingRow = event.target.closest('.mapping-row');
@@ -976,8 +991,7 @@ function markInputChanged(event) {
     const hasKey = Boolean(mappingRow.querySelector('.mapping-key').value.trim());
     const hasValue = Boolean(mappingRow.querySelector('.mapping-value').value.trim());
     if (hasKey !== hasValue) {
-      clearTimeout(conversionTimer);
-      activeId = ++nextId;
+      cancelConversion();
       clearResult('Enter both fields to continue.');
       return;
     }
