@@ -19,7 +19,7 @@ urls.Source = "https://github.com/adamtheturtle/literalizer-web"
 [dependency-groups]
 dev = [
     "actionlint-py==1.7.12.25",
-    "karva==0.0.1a13",
+    "karva==0.0.1a14",
     "literalizer==2026.11.25.2",
     "mypy==2.4.1",
     "no-defaults==2026.9.1",
