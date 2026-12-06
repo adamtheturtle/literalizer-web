@@ -23,6 +23,7 @@ dev = [
     "literalizer==2026.11.25.2",
     "mypy==2.4.1",
     "no-defaults==2026.9.1",
+    "no-tuple-returns==2026.12.6",
     "prek==0.6.0",
     "pyproject-fmt==2.31.3",
     "ruff==0.17.6",
@@ -50,7 +51,7 @@ lint.per-file-ignores."tests/**/test_*.py" = [
     "S101",
 ]
 lint.unfixable = [ "ERA001" ]
-lint.external = [ "NOD" ]
+lint.external = [ "NOD", "NTR" ]
 
 [tool.pyproject-fmt]
 indent = 4
