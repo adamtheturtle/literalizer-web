@@ -58,3 +58,20 @@ hooks = [
   { id = "mypy", name = "mypy", entry = "uv run --group=dev -m mypy", language = "system", pass_filenames = false, files = '\.(py|toml|whl)$', stages = ["pre-push"], groups = ["test"] },
   { id = "python-tests", name = "Python tests", entry = "uv run --group=dev karva test", language = "system", pass_filenames = false, files = '\.(py|toml|whl)$', stages = ["pre-push"], groups = ["test"] },
 ]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "no-tuple-returns",
+    name = "no-tuple-returns",
+    entry = "uv run --group=dev no-tuple-returns",
+    language = "python",
+    additional_dependencies = ["uv==0.13.10"],
+    files = { glob = "dist/**" },
+    types_or = ["python", "pyi"],
+    stages = ["pre-commit"],
+    groups = ["fast"],
+    require_serial = true,
+  },
+]
