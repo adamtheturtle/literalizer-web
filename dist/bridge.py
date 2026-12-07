@@ -391,7 +391,7 @@ def _literalizer_error(error, request):
     elif isinstance(error, ExistingVariableNotSelfContainedError):
         message = (
             "A complete file cannot use an existing variable without declaring it. "
-            "Choose New variable, or turn off Generate complete file."
+            + "Choose New variable, or turn off Generate complete file."
         )
         field = "variable-form"
     elif isinstance(error, VariableNameNotSupportedError):
@@ -430,7 +430,7 @@ def _literalizer_error(error, request):
     elif isinstance(error, PerElementNotListError):
         message = (
             'Enter an array of call rows, such as [["Ada"], ["Grace"]], '
-            "or turn off One call per top-level element in Settings."
+            + "or turn off One call per top-level element in Settings."
         )
         field = "source"
     elif isinstance(error, InputRootKeyNotFoundError):
