@@ -76,4 +76,4 @@ private_only = true
 per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
-select = ["KW004"]
+select = [ "KW004" ]
