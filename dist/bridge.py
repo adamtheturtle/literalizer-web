@@ -183,11 +183,11 @@ def _language_option(cls, name, value):
             for pair in value
         ):
             raise InputProblem("Enter JSON pairs of module and alias names.", f"language:{name}")
-        return tuple(tuple(pair) for pair in value)  # noqa: NTR001
+        return tuple(tuple(pair) for pair in value)
     if name == "record_shape_names":
         return {frozenset(keys): label for keys, label in value}
     if name == "empty_container_type_hints":
-        return {tuple(path): label for path, label in value}  # noqa: NTR001
+        return {tuple(path): label for path, label in value}
     if isinstance(getattr(cls(), name), frozenset):
         return frozenset(value)
     try:
