@@ -87,4 +87,16 @@ hooks = [
     groups = ["fast"],
     require_serial = true,
   },
+  {
+    id = "strict-kwargs",
+    name = "strict-kwargs",
+    entry = "strict-kwargs check",
+    language = "python",
+    additional_dependencies = ["strict-kwargs==2026.12.7.post3"],
+    files = { glob = ["dist/bridge.py", "tests/python/**"] },
+    types = ["python"],
+    stages = ["pre-commit"],
+    groups = ["fast"],
+    require_serial = true,
+  },
 ]

@@ -39,19 +39,6 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - name: Install Python tools
         run: uv sync --frozen --group=dev
-      - name: Check keyword-only dataclass initializers
-        run: |
-          status=0
-          findings=$(uvx --python 3.14 --from strict-kwargs==2026.12.7.post2 strict-kwargs check --output-format json dist/bridge.py tests/python) || status=$?
-          if [ "$status" -gt 1 ]; then
-            exit "$status"
-          fi
-          violations=$(jq -r '.[] | select(.code == "KW004") | "\(.filename):\(.location.row):\(.location.column): \(.code) \(.message)"' <<< "$findings")
-          if [ -n "$violations" ]; then
-            printf '%s\n' "$violations"
-            exit 1
-          fi
-
       - name: Run checks
         run: uv run prek run --all-files --group fast --verbose
 
