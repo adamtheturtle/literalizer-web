@@ -54,7 +54,7 @@ from literalizer.languages import ALL_LANGUAGES
 class InputProblem(Exception):
     """A form error with a known control."""
 
-    def __init__(self, message, field, detail=None, line=None, column=None, path=None):
+    def __init__(self, *, message, field, detail=None, line=None, column=None, path=None):
         super().__init__(message)
         self.field = field
         self.detail = detail
@@ -63,20 +63,20 @@ class InputProblem(Exception):
         self.path = path
 
 
-def _enum_type(hint):
+def _enum_type(*, hint):
     if isinstance(hint, type) and issubclass(hint, enum.Enum):
         return hint
-    for arg in typing.get_args(hint):
-        found = _enum_type(arg)
+    for arg in typing.get_args(tp=hint):
+        found = _enum_type(hint=arg)
         if found is not None:
             return found
     return None
 
 
-def _field_schema(cls, field, hints, instance):
+def _field_schema(*, cls, field, hints, instance):
     value = getattr(instance, field.name)
     hint = hints.get(field.name)
-    enum_type = _enum_type(hint)
+    enum_type = _enum_type(hint=hint)
     if enum_type is not None:
         return {
             "name": field.name,
@@ -89,7 +89,7 @@ def _field_schema(cls, field, hints, instance):
         return {"name": field.name, "kind": "bool", "default": value}
     if isinstance(value, str):
         return {"name": field.name, "kind": "string", "default": value}
-    if value is None and set(typing.get_args(hint)) == {str, type(None)}:
+    if value is None and set(typing.get_args(tp=hint)) == {str, type(None)}:
         return {"name": field.name, "kind": "string", "default": None}
     if isinstance(value, int):
         return {"name": field.name, "kind": "integer", "default": value}
@@ -107,9 +107,9 @@ def _field_schema(cls, field, hints, instance):
 def get_schema():
     """Return all built-in language constructor settings and API names."""
     result = {}
-    for cls in sorted(ALL_LANGUAGES, key=lambda item: item.__name__):
+    for cls in sorted(ALL_LANGUAGES, key=lambda item, /: item.__name__):
         instance = cls()
-        hints = typing.get_type_hints(cls)
+        hints = typing.get_type_hints(obj=cls)
         try:
             literalize_call(
                 source='[["Ada"]]',
@@ -123,8 +123,8 @@ def get_schema():
             call_supported = False
         result[cls.__name__] = {
             "fields": [
-                _field_schema(cls, field, hints, instance)
-                for field in dataclasses.fields(cls)
+                _field_schema(cls=cls, field=field, hints=hints, instance=instance)
+                for field in dataclasses.fields(class_or_instance=cls)
                 if field.init
             ],
             "modifiers": [member.name for member in cls.modifiers],
@@ -141,38 +141,38 @@ def get_schema():
             ],
         }
     return json.dumps(
-        {
-            "literalizer_version": version("literalizer"),
+        obj={
+            "literalizer_version": version(distribution_name="literalizer"),
             "input_formats": [member.name for member in InputFormat],
             "languages": result,
-            "value_options": _option_names(literalize),
-            "call_options": _option_names(literalize_call),
+            "value_options": _option_names(function=literalize),
+            "call_options": _option_names(function=literalize_call),
         }
     )
 
 
-def _option_names(function):
+def _option_names(*, function):
     return [
         name
-        for name in inspect.signature(function).parameters
+        for name in inspect.signature(obj=function).parameters
         if name not in {"source", "input_format", "language"}
     ]
 
 
-def _python_values(value):
+def _python_values(*, value):
     if isinstance(value, dict):
         if set(value) == {"$python"}:
             return eval(value["$python"], globals())  # noqa: S307
-        return {key: _python_values(item) for key, item in value.items()}
+        return {key: _python_values(value=item) for key, item in value.items()}
     if isinstance(value, list):
-        return [_python_values(item) for item in value]
+        return [_python_values(value=item) for item in value]
     return value
 
 
-def _language_option(cls, name, value):
-    field = next(item for item in dataclasses.fields(cls) if item.name == name)
-    hints = typing.get_type_hints(cls)
-    enum_type = _enum_type(hints.get(field.name))
+def _language_option(*, cls, name, value):
+    field = next(item for item in dataclasses.fields(class_or_instance=cls) if item.name == name)
+    hints = typing.get_type_hints(obj=cls)
+    enum_type = _enum_type(hint=hints.get(field.name))
     if enum_type is not None:
         return None if value is None else enum_type[value]
     if name == "qualified_imports":
@@ -182,7 +182,9 @@ def _language_option(cls, name, value):
             or any(not isinstance(item, str) for item in pair)
             for pair in value
         ):
-            raise InputProblem("Enter JSON pairs of module and alias names.", f"language:{name}")
+            raise InputProblem(
+                message="Enter JSON pairs of module and alias names.", field=f"language:{name}"
+            )
         return tuple(tuple(pair) for pair in value)
     if name == "record_shape_names":
         return {frozenset(keys): label for keys, label in value}
@@ -191,16 +193,16 @@ def _language_option(cls, name, value):
     if isinstance(getattr(cls(), name), frozenset):
         return frozenset(value)
     try:
-        return _python_values(value)
+        return _python_values(value=value)
     except (SyntaxError, NameError, TypeError, ValueError) as error:
         raise InputProblem(
-            "Check this Python expression.",
-            f"language:{name}",
-            f"{name}: {error}",
+            message="Check this Python expression.",
+            field=f"language:{name}",
+            detail=f"{name}: {error}",
         ) from error
 
 
-def _variable_form(value, cls):
+def _variable_form(*, value, cls):
     if value is None:
         return None
     kind = value["kind"]
@@ -215,10 +217,10 @@ def _variable_form(value, cls):
     raise ValueError(f"Unknown variable form: {kind}")
 
 
-def _options(raw, cls):
-    options = _python_values(raw)
+def _options(*, raw, cls):
+    options = _python_values(value=raw)
     if "variable_form" in options:
-        options["variable_form"] = _variable_form(options["variable_form"], cls)
+        options["variable_form"] = _variable_form(value=options["variable_form"], cls=cls)
     if "ref_case" in options and options["ref_case"] is not None:
         options["ref_case"] = IdentifierCase[options["ref_case"]]
     if "collection_layout" in options:
@@ -232,14 +234,14 @@ def _options(raw, cls):
             options["call_transform"] = eval(options["call_transform"], globals())  # noqa: S307
         except (SyntaxError, NameError, TypeError, ValueError) as error:
             raise InputProblem(
-                "Check the call transform expression.",
-                "call-transform",
-                str(error),
+                message="Check the call transform expression.",
+                field="call-transform",
+                detail=str(error),
             ) from error
     return options
 
 
-def _result_data(result):
+def _result_data(*, result):
     return {
         "code": result.code,
         "bare_code": result.bare_code,
@@ -247,20 +249,20 @@ def _result_data(result):
     }
 
 
-def _structured_conversion(source, operation, language, cls):
+def _structured_conversion(*, source, operation, language, cls):
     """Render callable metadata or a batch of calls from a JSON object."""
     try:
-        payload = json.loads(source)
+        payload = json.loads(s=source)
     except json.JSONDecodeError as error:
         raise InputProblem(
-            "Could not read the JSON input. Check its syntax.",
-            "source",
-            str(error),
-            error.lineno,
-            error.colno,
+            message="Could not read the JSON input. Check its syntax.",
+            field="source",
+            detail=str(error),
+            line=error.lineno,
+            column=error.colno,
         ) from error
     if not isinstance(payload, dict):
-        raise InputProblem("Enter a JSON object.", "source")
+        raise InputProblem(message="Enter a JSON object.", field="source")
     try:
         if operation == "describe":
             code = describe_callable(language=language, description=payload)
@@ -268,21 +270,22 @@ def _structured_conversion(source, operation, language, cls):
 
         invocation = payload.get("invocation")
         if not isinstance(invocation, dict) or "rows" not in payload:
-            raise InputProblem('Supply an "invocation" object and "rows".', "source")
-        variable_form = _variable_form(payload.get("variable_form"), cls)
+            raise InputProblem(message='Supply an "invocation" object and "rows".', field="source")
+        variable_form = _variable_form(value=payload.get("variable_form"), cls=cls)
         if isinstance(variable_form, BothVariableForms):
             raise InputProblem(
-                "Choose NewVariable or ExistingVariable for a recipe binding.", "source"
+                message="Choose NewVariable or ExistingVariable for a recipe binding.",
+                field="source",
             )
         return _result_data(
-            literalize_invocations(
-                source=json.dumps(payload["rows"], ensure_ascii=False),
+            result=literalize_invocations(
+                source=json.dumps(obj=payload["rows"], ensure_ascii=False),
                 input_format=InputFormat.JSON,
                 language=language,
                 invocation=invocation,
                 per_element=payload.get("per_element", True),
                 zip_source=(
-                    json.dumps(payload["expected"], ensure_ascii=False)
+                    json.dumps(obj=payload["expected"], ensure_ascii=False)
                     if "expected" in payload
                     else None
                 ),
@@ -292,36 +295,38 @@ def _structured_conversion(source, operation, language, cls):
             )
         )
     except LiteralizerError as error:
-        raise InputProblem(str(error), "source", path=error.path) from error
+        raise InputProblem(message=str(error), field="source", path=error.path) from error
 
 
-def _convert(request):
+def _convert(*, request):
     """Execute one browser request."""
     cls = getattr(languages, request["language"])
     language = cls(
         **{
-            name: _language_option(cls, name, value)
+            name: _language_option(cls=cls, name=name, value=value)
             for name, value in request.get("language_options", {}).items()
         }
     )
     source = request["source"]
     operation = request["operation"]
     if operation in {"describe", "invoke"}:
-        return _structured_conversion(source, operation, language, cls)
+        return _structured_conversion(
+            source=source, operation=operation, language=language, cls=cls
+        )
     input_format = InputFormat[request["format"]]
     if operation == "value":
         result = literalize(
             source=source,
             input_format=input_format,
             language=language,
-            **_options(request.get("options", {}), cls),
+            **_options(raw=request.get("options", {}), cls=cls),
         )
     else:
         call = literalize_call(
             source=source,
             input_format=input_format,
             language=language,
-            **_options(request.get("options", {}), cls),
+            **_options(raw=request.get("options", {}), cls=cls),
         )
         if operation == "call":
             result = call
@@ -334,33 +339,33 @@ def _convert(request):
                             source=item["source"],
                             input_format=InputFormat[item["format"]],
                             language=language,
-                            **_options(item.get("options", {}), cls),
+                            **_options(raw=item.get("options", {}), cls=cls),
                         )
                     )
                 except ParseError as error:
                     raise InputProblem(
-                        f"Could not read declaration {len(declarations) + 1} as {item['format']}. Check its syntax.",
-                        item.get("ui_field", "declaration-list"),
-                        str(error),
-                        error.line,
-                        error.column,
+                        message=f"Could not read declaration {len(declarations) + 1} as {item['format']}. Check its syntax.",
+                        field=item.get("ui_field", "declaration-list"),
+                        detail=str(error),
+                        line=error.line,
+                        column=error.column,
                     ) from error
                 except LiteralizerError as error:
-                    problem = _literalizer_error(error, request)
+                    problem = _literalizer_error(error=error, request=request)
                     field = item.get("ui_fields", {}).get(
                         problem["field"], item.get("ui_field", "declaration-list")
                     )
                     raise InputProblem(
-                        f"Declaration {len(declarations) + 1}: {problem['message']}",
-                        field,
-                        problem["detail"],
+                        message=f"Declaration {len(declarations) + 1}: {problem['message']}",
+                        field=field,
+                        detail=problem["detail"],
                         path=problem["path"],
                     ) from error
                 except (KeyError, ValueError, TypeError) as error:
                     raise InputProblem(
-                        f"Declaration {len(declarations) + 1} could not be converted. Check its source and settings.",
-                        item.get("ui_field", "declaration-list"),
-                        str(error),
+                        message=f"Declaration {len(declarations) + 1} could not be converted. Check its source and settings.",
+                        field=item.get("ui_field", "declaration-list"),
+                        detail=str(error),
                     ) from error
             result = literalize_call_with_declarations(
                 language=language,
@@ -371,10 +376,10 @@ def _convert(request):
             )
         else:
             raise ValueError(f"Unknown operation: {operation}")
-    return _result_data(result)
+    return _result_data(result=result)
 
 
-def _literalizer_error(error, request):
+def _literalizer_error(*, error, request):
     """Translate API errors into form guidance, retaining detail on demand."""
     language = request.get("language_label", request.get("language", "This language"))
     field = "source" if error.path is not None else None
@@ -473,15 +478,15 @@ def _literalizer_error(error, request):
     }
 
 
-def convert(request_json):
+def convert(request_json, /):
     """Return a result or a display-safe input error as JSON."""
-    request = json.loads(request_json)
+    request = json.loads(s=request_json)
     try:
-        result = _convert(request)
-        return json.dumps({"ok": True, "result": result})
+        result = _convert(request=request)
+        return json.dumps(obj={"ok": True, "result": result})
     except ParseError as error:
         return json.dumps(
-            {
+            obj={
                 "ok": False,
                 "error": {
                     "message": f"Could not read the {request['format']} input. Check its syntax.",
@@ -494,7 +499,7 @@ def convert(request_json):
         )
     except InputProblem as error:
         return json.dumps(
-            {
+            obj={
                 "ok": False,
                 "error": {
                     "message": str(error),
@@ -507,10 +512,12 @@ def convert(request_json):
             }
         )
     except LiteralizerError as error:
-        return json.dumps({"ok": False, "error": _literalizer_error(error, request)})
+        return json.dumps(
+            obj={"ok": False, "error": _literalizer_error(error=error, request=request)}
+        )
     except RecursionError:
         return json.dumps(
-            {
+            obj={
                 "ok": False,
                 "error": {
                     "message": "The input is nested too deeply to convert.",
@@ -520,7 +527,7 @@ def convert(request_json):
         )
     except (KeyError, TypeError, ValueError, SyntaxError, NameError) as error:
         return json.dumps(
-            {
+            obj={
                 "ok": False,
                 "error": {
                     "message": "Check the input and settings, then try again.",

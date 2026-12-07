@@ -35,13 +35,15 @@ def _request(**overrides):
 
 
 def test_schema_covers_the_public_api():
-    schema = json.loads(bridge.get_schema())
+    schema = json.loads(s=bridge.get_schema())
 
-    assert schema["literalizer_version"] == version("literalizer") == "2026.11.25.2"
+    assert (
+        schema["literalizer_version"] == version(distribution_name="literalizer") == "2026.11.25.2"
+    )
     assert set(schema["languages"]) == {cls.__name__ for cls in ALL_LANGUAGES}
     assert schema["input_formats"] == [member.name for member in InputFormat]
     for function, key in [(literalize, "value_options"), (literalize_call, "call_options")]:
-        assert set(schema[key]) == set(inspect.signature(function).parameters) - {
+        assert set(schema[key]) == set(inspect.signature(obj=function).parameters) - {
             "source",
             "input_format",
             "language",
@@ -53,14 +55,14 @@ def test_schema_covers_the_public_api():
 
 
 def test_value_conversion():
-    response = json.loads(bridge.convert(json.dumps(_request())))
+    response = json.loads(s=bridge.convert(json.dumps(obj=_request())))
 
     assert response["ok"] is True
     assert response["result"]["code"] == '{\n    "name": "Ada",\n}'
 
 
 def test_parse_error_is_safe_and_actionable():
-    response = json.loads(bridge.convert(json.dumps(_request(source="{"))))
+    response = json.loads(s=bridge.convert(json.dumps(obj=_request(source="{"))))
 
     assert response["ok"] is False
     assert response["error"]["field"] == "source"
@@ -81,7 +83,7 @@ def test_call_conversion():
             "wrap_in_file": False,
         },
     )
-    response = json.loads(bridge.convert(json.dumps(request)))
+    response = json.loads(s=bridge.convert(json.dumps(obj=request)))
 
     assert response["ok"] is True
     assert response["result"]["code"] == 'welcome(name="Ada")\nwelcome(name="Grace")'
@@ -98,7 +100,7 @@ def test_nested_toml_call_rows():
             "parameter_names": ["name"],
         },
     )
-    response = json.loads(bridge.convert(json.dumps(request)))
+    response = json.loads(s=bridge.convert(json.dumps(obj=request)))
     assert response["ok"] is True
     assert response["result"]["code"] == 'welcome(name="Ada")\nwelcome(name="Grace")'
 
@@ -116,7 +118,7 @@ def test_compose_declarations_and_calls():
             }
         ],
     )
-    response = json.loads(bridge.convert(json.dumps(request)))
+    response = json.loads(s=bridge.convert(json.dumps(obj=request)))
     assert response["ok"] is True
     code = response["result"]["code"]
     assert 'person = "Ada"' in code
@@ -131,7 +133,7 @@ def test_purescript_qualified_imports():
         options={"wrap_in_file": True, "variable_form": {"kind": "NewVariable", "name": "values"}},
     )
 
-    response = json.loads(bridge.convert(json.dumps(request)))
+    response = json.loads(s=bridge.convert(json.dumps(obj=request)))
 
     assert response["ok"] is True
     assert response["result"]["code"].startswith("module Sample where")
