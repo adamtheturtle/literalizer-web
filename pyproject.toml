@@ -33,6 +33,7 @@ dev = [
     "yamlfix==1.19.1",
     "zizmor==1.33.1",
 ]
+format-dedent = [ "format-dedent==0.2.0" ]
 
 [tool.uv]
 # Dependabot currently ships uv 0.12.18; CI pins uv separately.
