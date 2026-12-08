@@ -33,7 +33,6 @@ dev = [
     "yamlfix==1.19.1",
     "zizmor==1.33.1",
 ]
-fixit = [ "fixit==2.2.1" ]
 format-dedent = [ "format-dedent==0.2.0" ]
 
 [tool.uv]
