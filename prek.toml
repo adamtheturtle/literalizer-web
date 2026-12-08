@@ -107,10 +107,10 @@ hooks = [
   {
     id = "fixit",
     name = "Check Python code with Fixit",
-    entry = "fixit lint tests",
+    entry = "uv run --locked --isolated --only-group fixit fixit lint tests",
     language = "python",
     pass_filenames = false,
-    additional_dependencies = ["fixit==2.2.1"],
+    additional_dependencies = ["uv==0.13.10"],
     stages = ["pre-commit"],
     files = { glob = ["tests/**", "pyproject.toml", "prek.toml"] },
     groups = ["fast"],
