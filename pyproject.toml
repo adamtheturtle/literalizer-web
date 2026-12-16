@@ -22,7 +22,7 @@ dev = [
     "karva==0.0.1a14",
     "literalizer==2026.11.25.2",
     "mypy==2.4.1",
-    "no-defaults==2026.9.1",
+    "no-defaults==2026.12.12",
     "no-tuple-returns==2026.12.7",
     "prek==0.6.1",
     "pyproject-fmt==2.31.4",
