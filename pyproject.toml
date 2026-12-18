@@ -29,7 +29,7 @@ dev = [
     "ruff==0.17.7",
     "shellcheck-py==0.11.0.1",
     "snapper-fmt==0.12.0",
-    "vale==3.29.0.0",
+    "vale==3.31.0.0",
     "yamlfix==1.19.1",
     "zizmor==1.33.1",
 ]
