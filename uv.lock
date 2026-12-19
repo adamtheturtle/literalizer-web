@@ -293,11 +293,13 @@ dev = [
     { name = "mypy", marker = "python_full_version < '3.16'" },
     { name = "no-defaults", marker = "python_full_version < '3.16'" },
     { name = "no-tuple-returns", marker = "python_full_version < '3.16'" },
+    { name = "patch-linter", marker = "python_full_version < '3.16'" },
     { name = "prek", marker = "python_full_version < '3.16'" },
     { name = "pyproject-fmt", marker = "python_full_version < '3.16'" },
     { name = "ruff", marker = "python_full_version < '3.16'" },
     { name = "shellcheck-py", marker = "python_full_version < '3.16'" },
     { name = "snapper-fmt", marker = "python_full_version < '3.16'" },
+    { name = "strict-kwargs", marker = "python_full_version < '3.16'" },
     { name = "vale", marker = "python_full_version < '3.16'" },
     { name = "yamlfix", marker = "python_full_version < '3.16'" },
     { name = "zizmor", marker = "python_full_version < '3.16'" },
@@ -319,11 +321,13 @@ dev = [
     { name = "mypy", marker = "python_full_version < '3.16'", specifier = "==2.5.0" },
     { name = "no-defaults", marker = "python_full_version < '3.16'", specifier = "==2026.12.12" },
     { name = "no-tuple-returns", marker = "python_full_version < '3.16'", specifier = "==2026.12.16" },
+    { name = "patch-linter", marker = "python_full_version < '3.16'", specifier = "==1.0.0" },
     { name = "prek", marker = "python_full_version < '3.16'", specifier = "==0.6.1" },
     { name = "pyproject-fmt", marker = "python_full_version < '3.16'", specifier = "==2.31.6" },
     { name = "ruff", marker = "python_full_version < '3.16'", specifier = "==0.17.7" },
     { name = "shellcheck-py", marker = "python_full_version < '3.16'", specifier = "==0.11.0.1" },
     { name = "snapper-fmt", marker = "python_full_version < '3.16'", specifier = "==0.12.0" },
+    { name = "strict-kwargs", marker = "python_full_version < '3.16'", specifier = "==2026.12.7.post4" },
     { name = "vale", marker = "python_full_version < '3.16'", specifier = "==3.31.0.0" },
     { name = "yamlfix", marker = "python_full_version < '3.16'", specifier = "==1.19.1" },
     { name = "zizmor", marker = "python_full_version < '3.16'", specifier = "==1.33.1" },
@@ -454,6 +458,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/41/8c/9cfa5f039307b2d8e6b3ff16ec060fc397dfdda295bb039c20a62515a1dd/no_tuple_returns-2026.12.16.tar.gz", hash = "sha256:a3ab315a2b667d7443b74001068fa7b6fec1fcb3f47e10e47fe2d73d01ec69af", size = 10788, upload-time = "2026-12-16T19:05:37.816Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/47/a7/acc594758c3e7a1489d61436aa8151dfb57a641f01f13472d5be83c044d5/no_tuple_returns-2026.12.16-py3-none-any.whl", hash = "sha256:ce4ea1bc89c26ed9f164302d2c0d020bef428ed580760645803e9fd745372afd", size = 11685, upload-time = "2026-12-16T19:05:36.891Z" },
+]
+
+[[package]]
+name = "patch-linter"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/ba/5d859329b61a7a351f2a3e001d90355fa46fca2d16465935d55fa175e032/patch_linter-1.0.0.tar.gz", hash = "sha256:0e415e518e2c412a8a6a7c60e00144c542d53a91a9ab2e0c823b8d9a9593319e", size = 11755, upload-time = "2026-10-07T08:27:53.459Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9d/f7/c574f43f0daf4e47ca1da3fe3d89f3f84a4d5b9c55f03657b35799665550/patch_linter-1.0.0-py3-none-any.whl", hash = "sha256:7a489213213ef03e4313195e588d4166873a8bbe8e0d3709c3e84d7f2d59fdfe", size = 8867, upload-time = "2026-10-07T08:27:51.988Z" },
 ]
 
 [[package]]
@@ -749,6 +762,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/b5/b0822b28c19b2baa1b37082681393d2fdffaedbd510132203437aa7c16d5/snapper_fmt-0.12.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:10b52a800808ba2343bf0f8ed6ee010221eca78f5f2178a9918b8e3abbba612a", size = 17917908, upload-time = "2026-12-09T03:18:34.213Z" },
     { url = "https://files.pythonhosted.org/packages/9c/65/1e73d897cf818acfac236b0e6052bac15d2264215939c31a76489deb0804/snapper_fmt-0.12.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:a1b41035b2469e44f8436ecf4acc7597875d6c6b4a2c84abb1874004bac53077", size = 16426622, upload-time = "2026-12-09T03:18:36.167Z" },
     { url = "https://files.pythonhosted.org/packages/b9/94/1a051b1c58878e4aced71b95787a115d711e986e7309ba560460c7bef389/snapper_fmt-0.12.0-py3-none-win_amd64.whl", hash = "sha256:3a908823320cbd15f99fe68a5eefb0f255d9e2d07385c33420bc68c25f9193ef", size = 18484208, upload-time = "2026-12-09T03:18:38.601Z" },
+]
+
+[[package]]
+name = "strict-kwargs"
+version = "2026.12.7.post4"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c3/fc/70cbec433f7335473514b7d70e8f69bf2cca3cb2676cf6aec95da380b2de/strict_kwargs-2026.12.7.post4-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:471ccdd572866beacfa7fa5c9fae940ee8111ea8ce74d8bfe8dd81aba3a1c3e8", size = 15616360, upload-time = "2026-12-07T19:16:36.499Z" },
+    { url = "https://files.pythonhosted.org/packages/17/cc/c01f84713d10a3a981c3fd79947b91eda7db7f1b1aeb90dd5d7b8c297152/strict_kwargs-2026.12.7.post4-py3-none-macosx_11_0_arm64.whl", hash = "sha256:29e48b8a6f2b74d46f73ad7e28b4a4f8ba75a0de7d639e386da27bfc6f8670b8", size = 15162087, upload-time = "2026-12-07T19:16:39.139Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/18/a8f9120ad44224eab386ba080ca5b8356633467d4d3beab1fadb4dc73a5f/strict_kwargs-2026.12.7.post4-py3-none-manylinux_2_39_aarch64.whl", hash = "sha256:f25fbd71a5cb0ea063fb4b279438a5f93b0843a2bc04431efa484d67abea3776", size = 16248878, upload-time = "2026-12-07T19:16:41.673Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/05/d110aeb6b58dc3bcbcb56cfaecc9f0bf81d5b48b9ebea6bcea4669b3d9c8/strict_kwargs-2026.12.7.post4-py3-none-manylinux_2_39_x86_64.whl", hash = "sha256:79635b2137cb6e5d5decc04aa6e88f60ba4daa7f038e0cb4f59628eaadeafa80", size = 16033263, upload-time = "2026-12-07T19:16:44.683Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/26/f688bfcebca09778f864236e675ef98e4e4358e59a8fa9e21a34487ee282/strict_kwargs-2026.12.7.post4-py3-none-win_amd64.whl", hash = "sha256:7f97c51982f2246afe149a39793acdd6efec7283b68c689dc06d8587ec8700da", size = 14392752, upload-time = "2026-12-07T19:16:47.793Z" },
 ]
 
 [[package]]
