@@ -27,7 +27,7 @@ dev = [
     "patch-linter==1.0.0",
     "prek==0.6.1",
     "pyproject-fmt==2.31.6",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "shellcheck-py==0.11.0.1",
     "snapper-fmt==0.12.0",
     "strict-kwargs==2026.12.7.post4",
